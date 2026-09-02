@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Environment variables — NEVER commit these (contains API keys)
+.env
+.env.local
+.env.*.local
+.env.production
+
+# Next.js build output
+.next/
+out/
+
+# Database
+*.db
+*.db-journal
+prisma/*.db
+
+# Misc
+.DS_Store
+*.log
+npm-debug.log*
+.vercel

@@ -1,0 +1,70 @@
+// MedSite Evaluator — Prisma Schema
+// SQLite for local/MVP; switch provider to "postgresql" for production
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// SubscriptionTier stored as String for SQLite compatibility (FREE | ADVANCED | PRO)
+
+model User {
+  id              String   @id @default(cuid())
+  email           String   @unique
+  name            String
+  passwordHash    String
+  verified        Boolean  @default(false)
+  verifyToken     String?
+  tier            String   @default("FREE")  // FREE | ADVANCED | PRO
+  referralCode    String?  @unique
+  referredBy      String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  evaluations     Evaluation[]
+
+  @@map("users")
+}
+
+model Evaluation {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // intake form data (stored as JSON string for SQLite)
+  siteName    String
+  address     String
+  city        String
+  state       String
+  zip         String
+  specialty   String
+  squareFeet  Int
+  leaseOrBuy  String   @default("lease")
+  tradeAreaMiles Int   @default(5)
+  notes       String?
+
+  // computed results (JSON strings)
+  scoresJson  String?   // CategoryScores[]
+  dataJson    String?   // AnalysisData (demographics, competition, etc.)
+
+  compositeScore Float?
+  isLive         Boolean @default(false)       // true = real API data, false = mock/demo
+  status         String  @default("pending")  // pending | complete | error
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("evaluations")
+}
+
+model RateLimit {
+  id        String   @id @default(cuid())
+  key       String   @unique  // "login:ip" or "register:ip"
+  count     Int      @default(1)
+  resetAt   DateTime
+
+  @@map("rate_limits")
+}
